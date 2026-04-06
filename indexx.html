@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hiii</title>
+    <style>
+        :root {
+            --stem-green: #5d8233;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #fffafa;
+            font-family: 'Georgia', serif;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .instruction {
+            color: #888;
+            margin-bottom: 50px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            text-align: center;
+            width: 80%;
+        }
+
+        .garden {
+            display: flex;
+            gap: 60px;
+            align-items: flex-end;
+        }
+
+        /* Tulip Container */
+        .tulip-container {
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.3s ease;
+        }
+
+        .tulip-container:hover {
+            transform: translateY(-10px);
+        }
+
+        /* Tulip Flower Head */
+        .flower {
+            width: 40px;
+            height: 50px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .petal {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 20px 20px 5px 5px;
+            transition: transform 0.5s ease;
+        }
+
+        /* Petal Colors */
+        .white .petal { background: #ffffff; border: 1px solid #eee; }
+        .red   .petal { background: #ff4d4d; }
+        .blue  .petal { background: #4d94ff; }
+
+        /* Petal Layers */
+        .petal.left  { transform: rotate(-10deg); transform-origin: bottom right; z-index: 3; }
+        .petal.right { transform: rotate(10deg); transform-origin: bottom left; z-index: 3; }
+        .petal.center { z-index: 2; filter: brightness(90%); }
+
+        /* Stem and Leaf */
+        .stem {
+            width: 5px;
+            height: 100px;
+            background: var(--stem-green);
+            position: relative;
+        }
+
+        .leaf {
+            width: 30px;
+            height: 15px;
+            background: var(--stem-green);
+            border-radius: 0 20px 0 20px;
+            position: absolute;
+            left: 5px;
+            top: 20px;
+            transform: rotate(-30deg);
+        }
+
+        /* The Hidden Letter Overlay */
+        .letter-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            z-index: 10;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .letter-paper {
+            background: #fff;
+            padding: 40px;
+            width: 80%;
+            max-width: 500px;
+            height: 80vh; /* Set a height for the paper */
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            border: 1px solid #f0f0f0;
+            text-align: left; /* Left align for the long text */
+            transform: translateY(30px);
+            transition: transform 0.5s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Scrollable container for long confessions */
+        .letter-content-scroll {
+            overflow-y: auto; /* Adds a scrollbar if the text is too long */
+            padding-right: 15px; /* space for scrollbar */
+            margin-bottom: 20px;
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #444;
+        }
+
+        /* Webkit scrollbar styling (optional, for cleaner look) */
+        .letter-content-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .letter-content-scroll::-webkit-scrollbar-thumb {
+            background-color: #ddd;
+            border-radius: 3px;
+        }
+
+        .letter-overlay.active { display: flex; opacity: 1; }
+        .letter-overlay.active .letter-paper { transform: translateY(0); }
+
+        .close-btn {
+            background: none;
+            border: 1px solid #ccc;
+            padding: 8px 20px;
+            cursor: pointer;
+            font-family: inherit;
+            color: #888;
+            align-self: center; /* Center the button */
+            margin-top: auto; /* Push button to the bottom */
+        }
+
+    </style>
+</head>
+<body>
+
+    <p class="instruction">Pili ka kahit ano HAHAHAHA</p>
+
+    <div class="garden">
+        <div class="tulip-container white" onclick="showLetter('white')">
+            <div class="flower">
+                <div class="petal left"></div>
+                <div class="petal center"></div>
+                <div class="petal right"></div>
+            </div>
+            <div class="stem"><div class="leaf"></div></div>
+        </div>
+
+        <div class="tulip-container red" onclick="showLetter('red')">
+            <div class="flower">
+                <div class="petal left"></div>
+                <div class="petal center"></div>
+                <div class="petal right"></div>
+            </div>
+            <div class="stem"><div class="leaf"></div></div>
+        </div>
+
+        <div class="tulip-container blue" onclick="showLetter('blue')">
+            <div class="flower">
+                <div class="petal left"></div>
+                <div class="petal center"></div>
+                <div class="petal right"></div>
+            </div>
+            <div class="stem"><div class="leaf"></div></div>
+        </div>
+    </div>
+
+    <div class="letter-overlay" id="overlay">
+        <div class="letter-paper">
+            <h2 id="letter-title" style="margin-top: 0; margin-bottom: 20px; text-align: center;"></h2>
+            
+            <div class="letter-content-scroll" id="letter-text"></div>
+            
+            <button class="close-btn" onclick="hideLetter()">Close Letter</button>
+        </div>
+    </div>
+
+    <script>
+        const messages = {
+            white: {
+                title: "White Tulip",
+                text: "This white tulip represent, peace kasi everytime na kasama kita I feel comfortable and parang ayaw ko na umalis sa tabi mo. Even though it was only for a short time, I'm happy I spent it with you."
+            },
+            blue: {
+                title: "Blue Tulip",
+                text: "Blue tulips are rare and unique, just like the connection we have. I've never met anyone quite like you, and I cherish every moment we spend together. This is my fav color (P.S. There is a secret in the Red one...)"
+            },
+            red: {
+                title: "Red Tulip",
+                // Using backticks (``) for the long, multi-line confession
+                text: `I know that you'll choose the red one, so i put my confession here 
+
+Hii, Erica! 
+
+Di ko alam kung makikilala mo ko sa ginawa ko na to HAHAHAHA sorry kung gantong way ginawa ko to confess, torpe eh. Pano ko ba sisimulan to HAHAHAHA uhmm so yea I'll be honest, I like you, Erica matagal na, tingin ko halata mo na rin naman eh or nag aassume lang ako na alam mo na HAHAHAHA pero yun nga, I don't know how to construct a confession letter, pero I'll try my best to express my feelings here hehe. So yea, I like you since half ng 1st sem HAHAHAHA I like our little interactions and hanggang sa medyo tumagal tagal din, mas nakilala rin kita, pero not so deep, but I want to know you more. Minsan gusto ko magtanong sayo kung ano fav color, food, song mo ganon pero dahil sa hiya, di ko nagawa hehe kaya tamang observe nalang ako 😊. I like your vibe, your energy, and your type in music. Dahil dyan mas napalapit pa yung loob ko sayo, and syempre dahil baliw ako 😊, binibigyan ko ng meaning yung mga ginagawa mo sakin sometimes, like kapag nagccare ka sakin ganon and kapag napapahawak ka sakin minsan, pero assuming lang pala talaga ako HAHAHAHAHAHA. Grabe ka rin sa acads huhu di ako makasabay, pano na ko nito 😔 charot lang HAHAHAHA pero yea, I like girls na magaling sa acads din kasi eh, kaya sorry ka hehe 😈 HAHAHAHA. Syempre di rin mawawala yung face card mo, grabe ang ganda mo promise, soafer ganda!!😫😫 buti nga kinakaya ko pa kapag katabi ka eh, onti nalang sasabog na ko eh HAHAHAHA tapos sama ko lang to hehe kilig kasi ako ih, nung time na nahawakan ko yung kamay mo, boom muntik na ko mamatay ih jk lang HAHAHAHA not to be weird ah hehe I like holding hands kasi, it makes me feel comfortable and safe. Kaya don palang sa magkatabi tayo sasabog na ko, pano pa yung mahawakan ko kamay mo diba HAHAHAHA sorry hehe. I always bring band aids din kasi incase na mag dugo daliri mo, I'm ready 😎😎. Teka bat parang nag kkwento na ko, baka mahalata mo na kung kanino to galing HAHAHAHA confession to ah...So yes, I make this confession annonymously, hindi dahil takot ako ma reject, pero parang ganon na nga HAHAHA jk lang, de ano I respect din kasi yung peace of mind mo kaya nag pipigil din ako na umamin, ayaw ko rin sumabay sa problem mo ganon, and gusto ko lang din malaman if makikilala mo ko, If gantong way ng pag confess gagawin ko, gusto ko rin sana sa personal kaso baka bigla akong ma deads sa kaba HAHAHAHAHA jk. Naalala ko lang pala na natanong mo ko kung may pinapatamaan ba ko sa mga notes ko HAHAHAHA sana di mo na naaalala to 🙏🙏 yes, may pinapatamaan ako sa mga notes ko and ikaw yon hehe hanggang ngayon naman, tamang parinig lang ako, sana mapansin mo ako 👉👈 HAHAHAHA. I'll take the risk na to confess pero patago hehe wala namang mawawala kung I ttry ko ih. Thank you so much for being there for me, I appreciate all the kindness na binigay mo sakin and sa pag care, thank you, Erica. I like you so much!!! 
+
+-blue`
+            }
+        };
+
+        function showLetter(color) {
+            const overlay = document.getElementById('overlay');
+            const title = document.getElementById('letter-title');
+            const textContainer = document.getElementById('letter-text');
+            
+            title.innerText = messages[color].title;
+            
+            // Set title color based on flower
+            if (color === 'red') {
+                title.style.color = '#ff4d4d';
+            } else if (color === 'blue') {
+                title.style.color = '#4d94ff';
+            } else {
+                title.style.color = '#888';
+            }
+
+            // Use innerHTML so the line breaks in the red message work properly
+            // We replace the line breaks (\n) with HTML <br> tags.
+            textContainer.innerHTML = messages[color].text.replace(/\n/g, '<br>');
+            
+            overlay.classList.add('active');
+        }
+
+        function hideLetter() {
+            document.getElementById('overlay').classList.remove('active');
+        }
+    </script>
+
+</body>
+</html>
